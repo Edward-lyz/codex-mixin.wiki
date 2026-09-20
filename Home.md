@@ -4,11 +4,12 @@ Codex Mixin 是一个 Rust 本地网关、CLI 和原生 macOS 菜单栏 App。�
 
 本 Wiki 面向实际使用和运维。第一次使用建议按下面顺序阅读：
 
-1. [安装](Installation)
-2. [快速开始](Quick-Start)
-3. [Provider 与模型](Providers-and-Models)
-4. [客户端集成](Client-Integrations)
-5. [配置备份与恢复](Configuration-Backup-and-Restore)
+1. [产品展示](Product-Tour)
+2. [安装](Installation)
+3. [快速开始](Quick-Start)
+4. [Provider 与模型](Providers-and-Models)
+5. [客户端集成](Client-Integrations)
+6. [配置备份与恢复](Configuration-Backup-and-Restore)
 
 ## 按场景选择入口
 
@@ -22,6 +23,7 @@ Codex Mixin 是一个 Rust 本地网关、CLI 和原生 macOS 菜单栏 App。�
 
 ## 主要文档
 
+- [产品展示](Product-Tour)：macOS、TUI、Fusion、移动端和 About 的完整截图。
 - [安装](Installation)：发布包、平台要求和首次启动。
 - [快速开始](Quick-Start)：macOS、Linux、SSH 和远端机器的完整配置流程。
 - [配置备份与恢复](Configuration-Backup-and-Restore)：Base64 备份、安全边界和跨机器迁移。

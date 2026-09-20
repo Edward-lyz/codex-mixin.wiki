@@ -1,6 +1,7 @@
 ## Codex Mixin
 
 - [首页](Home)
+- [产品展示](Product-Tour)
 - [安装](Installation)
 - [快速开始](Quick-Start)
 - [配置备份与恢复](Configuration-Backup-and-Restore)
