@@ -1,26 +1,26 @@
 # Provider 与模型
 
-## Provider preset
+## 内置预设
 
-| Preset | 默认上游 | 对话协议 | 模型来源 |
+| 预设 | 上游 | 对话协议 | 模型列表来源 |
 | --- | --- | --- | --- |
 | `baidu-oneapi` | Baidu OneAPI | Anthropic Messages / OpenAI Responses | OneAPI 可用模型接口 |
 | `openrouter` | OpenRouter | OpenAI Chat Completions | `/v1/models` |
 | `deepseek` | DeepSeek | OpenAI Chat Completions | `/v1/models` |
 | `opencode-go` | OpenCode Go | OpenAI Responses | 服务目录 |
 | `aws-bedrock` | AWS Bedrock | Anthropic Messages | 配置和发现 |
-| `custom` | 用户提供 | Responses、Chat Completions 或 Messages | `/v1/models` 或手工模型 |
+| `custom` | 自己填 | Responses、Chat Completions 或 Messages | `/v1/models` 或手动添加 |
 
 ## 添加 Provider
 
-普通用户建议在 macOS“模型与服务”窗口或 TUI Providers 页面添加。自动化可用：
+平时在 macOS 的“模型与服务”窗口或 TUI 的 Providers 页面添加就行。写脚本时可以用：
 
 ```bash
 codex-mixin provider add --preset openrouter --key "$OPENROUTER_API_KEY"
 codex-mixin provider add --preset deepseek --key "$DEEPSEEK_API_KEY"
 ```
 
-查看结果：
+查看已添加的 Provider：
 
 ```bash
 codex-mixin provider list
@@ -29,29 +29,19 @@ codex-mixin provider list --json
 
 ## 自定义 Provider
 
-自定义配置至少需要：
+至少要填这几项：唯一的 Provider ID、显示名称、上游根地址、协议类型，以及 API Key 或上游要求的其他认证字段。
 
-- 唯一 Provider ID。
-- 显示名称。
-- 上游根地址。
-- 协议类型。
-- API Key 或上游要求的认证字段。
+根地址可以写 `https://example.com`、`https://example.com/v1`，或者服务实际使用的其他前缀。`/v1/models` 是模型列表接口，不能当根地址用。如果填的是完整的推理 URL，确认拼出来的地址里没有重复的 `/v1`。
 
-根地址可以是 `https://example.com`、`https://example.com/v1` 或服务实际使用的其他前缀。不要把 `/v1/models` 当作推理根地址。若填写完整推理 URL，确认最终拼接结果不会重复 `/v1`。
+支持三种协议：OpenAI Responses、OpenAI Chat Completions 和 Anthropic Messages。
 
-支持的主要协议：
-
-- OpenAI Responses。
-- OpenAI Chat Completions。
-- Anthropic Messages。
-
-保存前可使用界面中的连接测试，或：
+保存前可以在界面里点连接测试，或者运行：
 
 ```bash
 codex-mixin provider test <provider-id>
 ```
 
-## 模型发现与选择
+## 发现和选择模型
 
 ```bash
 codex-mixin provider discover <provider-id>
@@ -59,40 +49,38 @@ codex-mixin provider select <provider-id> --model <model-id>
 codex-mixin provider probe <provider-id>
 ```
 
-- `discover` 刷新上游模型列表。
-- `select` 设置完整的模型允许列表；重复 `--model` 可选择多个。
-- `probe` 只探测已经加入 Codex 的模型能力，避免对整个大目录产生付费或限流请求。
+`discover` 重新拉取上游的模型列表。`select` 设置要用的完整模型列表，多个模型就重复写 `--model`。`probe` 只探测已经选进 Codex 的模型，免得对整个大目录发请求，产生费用或触发限流。
 
-模型集合变化后，网关会刷新托管 Codex catalog，并同步已安装的 Claude Code、DSH、OpenCode 和 Pi 模型列表。
+选中的模型变了之后，网关会更新托管的 Codex 模型目录，并同步到已安装的 Claude Code、DSH、OpenCode 和 Pi。
 
-## 模型 metadata
+## 模型元数据
 
-许多 `/models` 接口只返回模型 ID。Codex Mixin 会按以下来源补齐 context window、图像输入和 thinking 等字段：
+很多 `/models` 接口只返回模型 ID。context window、是否支持图片输入、是否支持 thinking 这些信息，Codex Mixin 按下面的顺序补齐：
 
-1. Provider 自己声明的字段。
-2. 本地或远端 models.dev metadata。
-3. 内置模型族规则。
-4. 对仍未知的能力执行最小探测并持久缓存。
+1. Provider 自己返回的字段。
+2. 本地或远端的 models.dev 元数据。
+3. 内置的模型系列规则。
+4. 仍然不知道的能力，发一个最小请求探测，结果长期缓存。
 
-Provider 明确声明的字段优先，不会被模糊匹配覆盖。图片能力只在 metadata 明确包含 image 输入时启用。
+Provider 自己给出的字段优先，不会被模糊匹配的结果覆盖。只有元数据里写明支持图片输入，才会开启图片能力。
 
-## 自动新增和下线
+## 自动增删模型
 
-网关会周期性刷新动态 Provider：
+网关会定期刷新动态 Provider 的模型列表：
 
-- 单次新增少量模型时，可自动加入选择并只探测新增模型。
-- 大批新增会等待人工确认，避免异常接口污染模型列表。
-- 上游删除的模型会从缓存和选择中移除。
-- macOS 会对自动新增和下线发送系统通知。
+- 一次只新增几个模型时，可以自动选上，并且只探测新增的这几个。
+- 一次新增很多时，要等你手动确认，以免上游接口出错把列表搞乱。
+- 上游删掉的模型，会从缓存和已选列表里移除。
+- macOS 上，自动新增和下线都会发系统通知。
 
-## 辅助模型与 Auto Review
+## 辅助模型和 Auto Review
 
-一个 Provider 可以被指定为辅助模型上游。没有指定时，Codex Auto Review 继续使用官方模型；指定后可映射 Provider 自带的 `codex-auto-review`，或选择一个已加入的上游模型。
+可以指定一个 Provider 作为辅助模型的上游。不指定时，Codex Auto Review 照常用官方模型；指定后，可以映射到这个 Provider 自带的 `codex-auto-review`，也可以选一个已加入的模型。
 
-辅助模型被上游下线时，选择会清空并回到官方路径，不会悄悄路由到未知模型。
+如果辅助模型被上游下线，这个设置会被清空，改回官方模型，不会转到别的模型上。
 
 ## 图片生成
 
-Provider 可配置 OpenAI-compatible 图片生成路径，例如 `/v1/images/generations`。未配置时保留 Codex 官方 imagegen 路径。
+Provider 可以配置一个 OpenAI 兼容的图片生成路径，例如 `/v1/images/generations`。不配置时，Codex 继续用官方的 imagegen。
 
-自定义图片上游当前只代理纯文本生图。带参考图片的编辑请求会明确失败，不会静默切换到其他后端。
+自定义图片上游目前只支持纯文本生图。带参考图的编辑请求会直接报错，不会转交给别的后端。

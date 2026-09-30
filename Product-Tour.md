@@ -1,8 +1,8 @@
 # 产品展示 · Product Tour
 
-Codex Mixin 为 Windows 提供桌面 App，为 macOS 提供原生菜单栏 App，为 Linux、SSH 和远端开发机提供完整的全屏 TUI。各界面共享同一份配置、Gateway 和 CLI contract。
+Codex Mixin 在 Windows 上是桌面 App，在 macOS 上是菜单栏 App，在 Linux、SSH 和远端开发机上是全屏 TUI。几个界面用的是同一份配置、同一个 Gateway 和同一套 CLI。
 
-点击任意截图可查看原图。
+点击截图可以查看原图。
 
 ## 总览
 
@@ -21,7 +21,7 @@ Codex Mixin 为 Windows 提供桌面 App，为 macOS 提供原生菜单栏 App�
 
 ## Models and Services · 模型与服务
 
-macOS 在一个窗口中完成 Provider 配置、模型发现、能力检查、模型选择和测速。连接设置与模型选择通过一次“应用更改”提交。
+在 macOS 上，Provider 配置、模型发现、能力检查、选模型和测速都在同一个窗口里完成。连接设置和模型选择改完后，点一次“应用更改”一起保存。
 
 <table>
   <tr>
@@ -38,7 +38,7 @@ macOS 在一个窗口中完成 Provider 配置、模型发现、能力检查、�
 
 ## Menu bar and notifications · 菜单栏与通知
 
-菜单栏集中显示 Gateway 状态、Provider 额度、Token 用量和常用动作。后台发现模型新增或下线时，macOS 会发送系统通知。
+菜单栏里可以看到 Gateway 状态、Provider 额度和 Token 用量，常用操作也在这里。后台发现有模型新增或下线时，macOS 会弹出系统通知。
 
 <table>
   <tr>
@@ -55,7 +55,7 @@ macOS 在一个窗口中完成 Provider 配置、模型发现、能力检查、�
 
 ## Fusion and native review · Fusion 与原生 Review
 
-Fusion 支持并行 `Panel → Judge → Final` 多模型编排，以及按本地时间路由的 Time Rotation。中间结果可以直接显示为 Codex 原生 Review。
+Fusion 有两种用法：让多个模型按 `Panel → Judge → Final` 协作，或者按本地时间切换模型（Time Rotation）。中间结果可以直接在 Codex 的原生 Review 界面里查看。
 
 <table>
   <tr>
@@ -78,7 +78,7 @@ Fusion 支持并行 `Panel → Judge → Final` 多模型编排，以及按本�
 
 ## Full-screen TUI · 全屏终端控制台
 
-不带参数运行 `codex-mixin` 即可打开支持鼠标和键盘的 TUI，覆盖首次配置、Provider、模型、测速、Fusion、客户端集成、更新、修复和日志。
+不带参数运行 `codex-mixin` 就会打开 TUI，鼠标和键盘都能操作。首次配置、Provider、模型、测速、Fusion、客户端集成、更新、修复和日志都可以在这里完成。
 
 ### Home
 
@@ -118,7 +118,7 @@ Fusion 支持并行 `Panel → Judge → Final` 多模型编排，以及按本�
 
 ## Mobile remote control · 移动端远程控制
 
-远程创建 Codex task 时，可以直接选择官方模型或 Codex Mixin 托管的自定义模型。
+在手机上远程创建 Codex task 时，可以直接选官方模型，也可以选 Codex Mixin 管理的自定义模型。
 
 <p align="center">
   <a href="https://github.com/Edward-lyz/codex-mixin/blob/main/docs/assets/Mobile_Choice.PNG"><img src="https://raw.githubusercontent.com/Edward-lyz/codex-mixin/main/docs/assets/Mobile_Choice.PNG" width="360" alt="Select a Codex Mixin model when creating a remote task from mobile"></a><br>
@@ -127,7 +127,7 @@ Fusion 支持并行 `Panel → Judge → Final` 多模型编排，以及按本�
 
 ## About · 关于
 
-About 页面展示版本、Build、GitHub 链接和本机生成的 Mixin 卡片；卡片可以保存或分享。
+About 页面显示版本、Build 号、GitHub 链接，以及一张在本机生成的 Mixin 卡片，卡片可以保存或分享。
 
 <p align="center">
   <a href="https://github.com/Edward-lyz/codex-mixin/blob/main/docs/assets/APP-About.png"><img src="https://raw.githubusercontent.com/Edward-lyz/codex-mixin/main/docs/assets/APP-About.png" width="640" alt="Codex Mixin about window"></a><br>
@@ -137,9 +137,8 @@ About 页面展示版本、Build、GitHub 链接和本机生成的 Mixin 卡片�
 下一步：[安装](Installation) · [快速开始](Quick-Start) · [Provider 与模型](Providers-and-Models)
 
 
-## 高级：官方 GPT ECH 访问（实验）
+## 高级：用 ECH 访问官方 GPT（实验）
 
-macOS 和 Windows 的高级菜单提供「启用 ECH 代理访问 GPT」。默认关闭，启用前检查连接；失败自动关闭、回退直连并显示原因。
-成功日志区分预检查和真实 HTTP/WebSocket 请求，可与 TUN 共存，但不保证某个中继出口或地区可用性。操作和验证方法见 [ECH、日志与 TUN](ECH-GPT-Access)。
+macOS 和 Windows 的高级菜单里有「启用 ECH 代理访问 GPT」，默认关闭。打开时会先检查连接，检查不通过或运行中连接失败，就自动关闭、改回直连，并显示原因。日志能区分启用前的检查和真实的 HTTP/WebSocket 请求。它可以和 TUN 一起用，但不保证走某个中继出口或在某个地区可用。用法和验证方法见 [ECH、日志与 TUN](ECH-GPT-Access)。
 
-官方模型选择器的元数据直接同步 [OpenAI Codex 公共仓库](Official-Model-Catalog)，不再依赖 Codex CLI 版本或其模型缓存。
+官方模型选择器的数据直接来自 [OpenAI Codex 公共仓库](Official-Model-Catalog)，和本机的 Codex CLI 版本及其缓存无关。

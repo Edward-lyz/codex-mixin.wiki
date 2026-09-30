@@ -4,14 +4,14 @@
 
 1. 启动 `Codex Mixin.app`，点击菜单栏图标。
 2. 打开“模型与服务…”。
-3. 选择 Provider preset，填写 API Key 和该 Provider 需要的额外凭据。
-4. 获取模型列表，勾选要加入 Codex 的模型，点击“应用更改”。
+3. 选择 Provider 预设，填写 API Key 和该 Provider 需要的其他凭据。
+4. 获取模型列表，勾选要在 Codex 中使用的模型，点击“应用更改”。
 5. 启动本地网关。
-6. 从“安装与恢复”选择“安装到 Codex…”。
-7. 明确选择“官方账号模式”或“仅自定义模型模式”。
-8. 重启 Codex App；Codex CLI 则开启新会话。
+6. 在“安装与恢复”里选择“安装到 Codex…”。
+7. 选择“官方账号模式”或“仅自定义模型模式”。
+8. 重启 Codex App；如果用的是 Codex CLI，开一个新会话。
 
-推荐使用“官方账号模式”：官方 GPT 继续使用 Codex OAuth 和官方后端，自定义模型经本地网关转发。
+大多数人选“官方账号模式”就好：官方 GPT 仍然走 Codex 登录和官方后端，自定义模型经本地网关转发。
 
 ## Linux、SSH 和远端服务器
 
@@ -21,20 +21,20 @@
 codex-mixin
 ```
 
-TUI 的建议流程是：
+在 TUI 里一般按这个顺序操作：
 
-1. **Setup**：选择 Provider，填写凭据，保存配置并启动 Gateway。
-2. **Providers**：检查连接状态，测试、启停、排序或编辑 Provider。
-3. **Models**：发现模型、探测能力、选择加入 Codex 的模型。
-4. **Apps**：安装 Codex 或其他客户端集成。
-5. **Home**：确认 Gateway、Provider、额度和 Token 状态。
-6. **System / Logs**：执行更新、doctor 和日志检查。
+1. **Setup**：选择 Provider，填写凭据，保存并启动 Gateway。
+2. **Providers**：查看连接状态，测试、启停、排序或编辑 Provider。
+3. **Models**：发现模型、探测能力，勾选要用的模型。
+4. **Apps**：把 Codex 或其他客户端接进来。
+5. **Home**：确认 Gateway、Provider、额度和 Token 用量。
+6. **System / Logs**：更新、运行 doctor、看日志。
 
-顶部标签可用鼠标点击；`Tab` 和 `Shift-Tab` 可切换页面，当前页面底部显示快捷键。
+顶部标签可以用鼠标点，也可以用 `Tab` 和 `Shift-Tab` 切换。每个页面底部会显示快捷键。
 
-## 无交互首次配置
+## 不用交互完成首次配置
 
-适合脚本或没有完整终端的环境：
+写脚本或者终端不支持全屏时，可以一条命令完成：
 
 ```bash
 codex-mixin setup \
@@ -43,7 +43,7 @@ codex-mixin setup \
   --codex-mode custom
 ```
 
-Baidu OneAPI 还需要额度用户名：
+Baidu OneAPI 还要填额度用户名：
 
 ```bash
 codex-mixin setup \
@@ -53,17 +53,17 @@ codex-mixin setup \
   --codex-mode skip
 ```
 
-不要把真实密钥写进 shell history。优先从临时环境变量读取，并及时清理会话环境。
+密钥最好从临时环境变量读取，用完清掉，别直接写在命令里留在 shell history 中。
 
-## 用备份快速配置远端机器
+## 用备份配置远端机器
 
-在已配置机器导出：
+在已经配好的机器上导出：
 
 ```bash
 codex-mixin config export codex-mixin-config.b64
 ```
 
-把文件通过可信渠道复制到远端，然后：
+把文件通过可信渠道复制到远端，然后运行：
 
 ```bash
 codex-mixin config import codex-mixin-config.b64
@@ -71,9 +71,9 @@ codex-mixin service start
 codex-mixin connect codex --custom-only
 ```
 
-备份不携带原机器的监听端口。目标机器会向操作系统申请空闲 loopback 端口，并把实际地址同步到已安装的客户端配置。
+备份不带原机器的监听端口。远端机器会自己申请一个空闲的 loopback 端口，并写进已安装的客户端配置。
 
-## 完成后的检查
+## 检查是否配好
 
 ```bash
 codex-mixin info
@@ -81,4 +81,4 @@ codex-mixin service status
 codex-mixin doctor --quick
 ```
 
-看到 Provider 已配置、Gateway 为 running、endpoint 为 `127.0.0.1` 上的非零端口，即完成基础配置。
+Provider 显示已配置，Gateway 是 running，endpoint 是 `127.0.0.1` 加一个非零端口，就说明基础配置完成了。

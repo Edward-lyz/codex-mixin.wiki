@@ -1,6 +1,6 @@
 # 客户端集成
 
-Codex Mixin 可以把当前模型目录、动态 loopback endpoint 和独立客户端密钥写入多个编码客户端。安装前会识别并保存可恢复状态；卸载只移除 Codex Mixin 管理的部分。
+Codex Mixin 可以把模型目录、本地网关地址和独立的客户端密钥写进多种编码工具。安装前会先保存一份可以恢复的状态；卸载时只移除 Codex Mixin 自己写入的部分。
 
 ## Codex
 
@@ -10,7 +10,7 @@ Codex Mixin 可以把当前模型目录、动态 loopback endpoint 和独立客�
 codex-mixin connect codex --codex-oauth-proxy
 ```
 
-该模式保留 ChatGPT/Codex OAuth、官方 GPT 和官方账号能力。自定义模型使用 `codex-mixin` provider，经本地网关转发。
+ChatGPT/Codex 登录、官方 GPT 和官方账号的其他功能都保留。自定义模型挂在 `codex-mixin` provider 下，经本地网关转发。
 
 ### 仅自定义模型模式
 
@@ -18,7 +18,7 @@ codex-mixin connect codex --codex-oauth-proxy
 codex-mixin connect codex --custom-only
 ```
 
-该模式适合没有官方账号路径或完全离线于官方模型的环境。切换模式前应理解登录文件和恢复点的变化。
+适合没有官方账号、或者完全不用官方模型的环境。两种模式对登录文件和恢复点的处理不同，切换前请先了解清楚。
 
 ### 恢复
 
@@ -26,7 +26,7 @@ codex-mixin connect codex --custom-only
 codex-mixin connect remove codex
 ```
 
-恢复后重启 Codex App；Codex CLI 需要开启新会话。Codex 在进程启动时读取配置和模型目录，旧进程不会自动完整重载。
+恢复后重启 Codex App；Codex CLI 需要开新会话。Codex 只在启动时读取配置和模型目录，已经在运行的进程不会完整重新加载。
 
 ## Claude Code
 
@@ -35,7 +35,7 @@ codex-mixin connect claude
 codex-mixin connect remove claude
 ```
 
-集成会写入 Codex Mixin 管理的模型、base URL 和独立认证密钥，同时保留其他非托管设置。修改模型后，已安装的 Claude Code 配置会被重新渲染。
+Codex Mixin 会写入它管理的模型、base URL 和单独的认证密钥，其他设置保持原样。模型变了之后，已安装的 Claude Code 配置会重新生成。
 
 ## DSH
 
@@ -44,7 +44,7 @@ codex-mixin connect dsh
 codex-mixin connect remove dsh
 ```
 
-DSH 配置写入 `settings.yaml` 的 `llm-pi-ai.providers.codex-mixin`，凭据写入 `.credentials.yaml` 的受管 ref。卸载时只删除 Codex Mixin 的 provider 和凭据引用。
+配置写在 `settings.yaml` 的 `llm-pi-ai.providers.codex-mixin` 下，凭据写在 `.credentials.yaml` 里一个受管的 ref 中。卸载时只删这个 provider 和对应的凭据引用。
 
 ## OpenCode
 
@@ -53,7 +53,7 @@ codex-mixin connect opencode
 codex-mixin connect remove opencode
 ```
 
-OpenCode 会获得受管 provider、模型列表、动态 base URL 和单独存放的网关密钥。默认配置路径遵循 `$OPENCODE_CONFIG`、XDG 和 `~/.config/opencode` 约定。
+OpenCode 会得到一个受管的 provider、模型列表、当前网关地址和单独存放的网关密钥。配置文件位置按 `$OPENCODE_CONFIG`、XDG、`~/.config/opencode` 的顺序查找。
 
 ## Pi
 
@@ -62,31 +62,31 @@ codex-mixin connect pi
 codex-mixin connect remove pi
 ```
 
-Pi 的模型配置位于 `$PI_CODING_AGENT_DIR/models.json` 或 `~/.pi/agent/models.json`，网关凭据保存在 `~/.codex-mixin/pi-api-key`。
+模型配置写在 `$PI_CODING_AGENT_DIR/models.json`，没有设置这个变量时写在 `~/.pi/agent/models.json`。网关凭据保存在 `~/.codex-mixin/pi-api-key`。
 
-## 检查集成状态
+## 查看集成状态
 
 ```bash
 codex-mixin connect status
 codex-mixin doctor --quick
 ```
 
-## 动态端口同步
+## 端口变化时的同步
 
-默认情况下，网关首次启动使用 `127.0.0.1:0` 请求操作系统分配端口，随后把实际端口持久化。启动和模型同步流程会更新已安装客户端的 base URL 与受管模型列表。
+网关第一次启动时绑定 `127.0.0.1:0`，让系统分配一个端口，之后把实际端口记下来。每次启动和同步模型时，已安装客户端里的 base URL 和模型列表都会跟着更新。
 
-显式指定端口时：
+也可以指定端口：
 
 ```bash
 codex-mixin service start --bind 127.0.0.1:19090
 ```
 
-显式端口占用会直接失败；自动端口冲突时会选择新的空闲端口。
+指定的端口被占用时会直接报错；自动分配的端口冲突时会换一个空闲端口。
 
-## 修改后何时重启客户端
+## 什么时候要重启客户端
 
-- Codex App：安装、恢复或模型目录结构变化后重启。
-- Codex CLI：开启新会话。
-- Claude Code、DSH、OpenCode、Pi：配置或模型目录更新后按客户端自身的重载方式重启或开新会话。
+- Codex App：安装、恢复，或者模型目录结构变化后重启。
+- Codex CLI：开新会话。
+- Claude Code、DSH、OpenCode、Pi：配置或模型更新后，按各自的方式重启或开新会话。
 
-不要手工编辑带 Codex Mixin 标记的受管区块。需要自定义路径时使用对应命令的 path 参数，或先卸载集成再自行管理。
+带 Codex Mixin 标记的受管区块请不要手动修改。需要改路径时，用对应命令的路径参数；想完全自己管理，就先卸载集成。

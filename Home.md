@@ -1,45 +1,38 @@
 # Codex Mixin Wiki
 
-Codex Mixin 是一个跨平台 Rust 本地网关和 CLI，提供 Windows 桌面 App、原生 macOS 菜单栏 App 与全屏 TUI。它把 OpenRouter、DeepSeek、Baidu OneAPI、AWS Bedrock 及自建 OpenAI / Anthropic 兼容服务接入官方 Codex，同时保留 ChatGPT 登录、官方 GPT 模型和 Codex 原生交互。
+Codex Mixin 让官方 Codex 用上 OpenRouter、DeepSeek、Baidu OneAPI、AWS Bedrock，以及自建的 OpenAI / Anthropic 兼容服务。它在本机运行一个 Rust 网关，Codex 的 ChatGPT 登录、官方 GPT 模型和原生交互都照常可用。macOS 上有菜单栏 App，Windows 上有桌面 App，Linux 和远端机器可以用全屏 TUI 或 CLI。
 
-本 Wiki 面向实际使用和运维。第一次使用建议按下面顺序阅读：
+第一次使用，建议按 [产品展示](Product-Tour)、[安装](Installation)、[快速开始](Quick-Start) 的顺序看，其余页面按需查阅。
 
-1. [产品展示](Product-Tour)
-2. [安装](Installation)
-3. [快速开始](Quick-Start)
-4. [Provider 与模型](Providers-and-Models)
-5. [客户端集成](Client-Integrations)
-6. [配置备份与恢复](Configuration-Backup-and-Restore)
+## 用哪个入口
 
-## 按场景选择入口
-
-| 场景 | 推荐入口 |
+| 场景 | 入口 |
 | --- | --- |
 | 本地 macOS | 菜单栏 App |
-| 本地 Windows | 桌面 App 与系统托盘 |
-| Linux 桌面或 SSH | 无参数启动的全屏 TUI |
-| 远端服务器 | TUI，或导入配置备份后使用 CLI |
-| 自动化与 CI | `--no-tui` 和稳定 subcommand |
-| 故障恢复 | `doctor`、运行日志和本 Wiki 的排障页 |
+| 本地 Windows | 桌面 App 和系统托盘 |
+| Linux 桌面或 SSH | 直接运行 `codex-mixin`，打开全屏 TUI |
+| 远端服务器 | TUI，或导入配置备份后用 CLI |
+| 脚本和 CI | `--no-tui` 加 subcommand |
+| 出了问题 | `doctor`、运行日志和 [排障](Troubleshooting) |
 
-## 主要文档
+## 页面索引
 
-- [产品展示](Product-Tour)：macOS、TUI、Fusion、移动端和 About 的完整截图。
-- [安装](Installation)：发布包、平台要求和首次启动。
-- [快速开始](Quick-Start)：macOS、Linux、SSH 和远端机器的完整配置流程。
-- [配置备份与恢复](Configuration-Backup-and-Restore)：Base64 备份、安全边界和跨机器迁移。
+- [产品展示](Product-Tour)：macOS、TUI、Fusion、移动端和 About 的截图。
+- [安装](Installation)：下载哪个包、系统要求、第一次启动。
+- [快速开始](Quick-Start)：在 macOS、Linux、SSH 和远端机器上完成配置。
+- [配置备份与恢复](Configuration-Backup-and-Restore)：导出、导入和跨机器迁移。
 - [Provider 与模型](Providers-and-Models)：预设、自定义协议、模型发现和能力探测。
-- [客户端集成](Client-Integrations)：Codex、Claude Code、DSH、OpenCode 和 Pi。
-- [Fusion](Fusion)：多模型编排与按时间轮转。
-- [官方模型清单](Official-Model-Catalog)：直接同步 OpenAI Codex 仓库，不依赖 Codex CLI 版本或缓存。
-- [ECH 访问 GPT（实验）](ECH-GPT-Access)：启用、握手与请求证据、自动回退和 TUN 共存。
-- [CLI 参考](CLI-Reference)：脚本和无交互环境使用的命令。
-- [数据与安全](Data-and-Security)：本地文件、密钥、网络边界和恢复点。
-- [排障](Troubleshooting)：诊断顺序、日志和常见错误。
-- [常见问题](FAQ)：使用边界与行为解释。
+- [客户端集成](Client-Integrations)：接入 Codex、Claude Code、DSH、OpenCode 和 Pi。
+- [Fusion](Fusion)：多模型编排和按时间切换模型。
+- [官方模型清单](Official-Model-Catalog)：官方模型从哪里来、怎么刷新。
+- [ECH、日志与 TUN](ECH-GPT-Access)：实验功能，用 ECH 连接官方 GPT。
+- [CLI 参考](CLI-Reference)：常用命令。
+- [数据与安全](Data-and-Security)：本地文件、密钥和网络边界。
+- [排障](Troubleshooting)：检查顺序、日志和常见错误。
+- [常见问题](FAQ)：用户群里问得最多的问题。
 
-## 关键安全提示
+## 关于配置备份
 
-Codex Mixin 的工作配置会在本机加密存储。导出的配置备份使用 Base64 编码，**不是加密**，其中包含 Provider API Key、AWS 凭据和本地客户端访问密钥。只应通过可信渠道传输，并按密钥文件保管。
+本机的工作配置是加密存储的，但 `config export` 导出的备份只做了 Base64 编码。备份里有 Provider API Key、AWS 凭据和本地客户端密钥，任何人拿到都能解开，请按密钥文件保管。
 
 项目主页：[github.com/Edward-lyz/codex-mixin](https://github.com/Edward-lyz/codex-mixin)

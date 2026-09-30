@@ -1,13 +1,13 @@
 # CLI 参考
 
-`codex-mixin` 不带 subcommand 时，在交互终端中打开全屏 TUI。脚本、CI 或不支持全屏终端的环境可加 `--no-tui`，或直接调用下面的 subcommand。
+在交互终端里直接运行 `codex-mixin`，会打开全屏 TUI。写脚本、跑 CI，或者终端不支持全屏时，加 `--no-tui`，或直接调用下面的 subcommand。
 
 ```bash
 codex-mixin --help
 codex-mixin <command> --help
 ```
 
-命令失败时返回非零退出码，并把带上下文的错误写入 stderr。自动化场景应检查退出码；支持 `--json` 的命令应优先使用 JSON，而不是解析人类可读文本。
+命令失败时返回非零退出码，并把错误信息写到 stderr。脚本里请检查退出码；命令支持 `--json` 时，用 JSON 输出比解析文本可靠。
 
 ## 首次配置
 
@@ -23,8 +23,8 @@ codex-mixin setup \
 | 选项 | 作用 |
 | --- | --- |
 | `--preset <PRESET>` | `custom`、`baidu-oneapi`、`openrouter`、`deepseek`、`opencode-go` 或 `aws-bedrock` |
-| `--key <KEY>` | Provider API Key；交互环境中建议省略并使用安全输入 |
-| `--quota-username <NAME>` | Baidu OneAPI 额度用户名 |
+| `--key <KEY>` | Provider API Key。交互环境里可以省略，改为安全输入 |
+| `--quota-username <NAME>` | Baidu OneAPI 的额度用户名 |
 | `--codex-mode <MODE>` | `official`、`custom` 或 `skip` |
 | `--no-start` | 只保存 Provider，不启动 Gateway |
 
@@ -43,9 +43,9 @@ codex-mixin provider disable <provider-id>
 codex-mixin provider remove <provider-id>
 ```
 
-`provider add --preset custom` 可通过 `--base-url`、`--model` 等选项接入兼容服务。修改已有 Provider 使用 `provider update <provider-id>`；完整参数以对应的 `--help` 为准。
+接入兼容服务用 `provider add --preset custom`，配合 `--base-url`、`--model` 等选项。修改已有 Provider 用 `provider update <provider-id>`。完整参数看各命令的 `--help`。
 
-`provider reorder <id>...` 接收完整 Provider 顺序，而不是只移动一个 Provider。`provider select` 可重复传入 `--model`，也可用 `--model-context <MODEL=TOKENS>` 覆盖上下文窗口。
+`provider reorder <id>...` 需要传入全部 Provider 的新顺序。`provider select` 可以写多个 `--model`，也可以用 `--model-context <MODEL=TOKENS>` 覆盖某个模型的上下文窗口。
 
 ## Gateway 服务
 
@@ -59,13 +59,13 @@ codex-mixin service restart
 codex-mixin service stop
 ```
 
-默认绑定 `127.0.0.1:0`：操作系统选择空闲 loopback 端口，Codex Mixin 记录实际端口并同步已安装的客户端。需要固定端口时显式指定：
+默认绑定 `127.0.0.1:0`，由系统分配一个空闲的本机端口。Codex Mixin 会记下实际端口，并同步给已安装的客户端。需要固定端口时这样写：
 
 ```bash
 codex-mixin service start --bind 127.0.0.1:8787
 ```
 
-后台服务是默认行为。临时前台调试可使用 `service start --foreground`；`--log-file <PATH>` 可覆盖日志位置。
+服务默认在后台运行。调试时可以用 `service start --foreground` 放到前台；`--log-file <PATH>` 可以改日志位置。
 
 ## 客户端集成
 
@@ -79,7 +79,7 @@ codex-mixin connect pi
 codex-mixin connect remove codex
 ```
 
-`connect codex` 默认保留官方账号能力。`--custom-only` 只安装自定义模型路径；两种模式的差异见 [客户端集成](Client-Integrations)。删除集成会恢复 Codex Mixin 管理的变更，不会删除客户端自身的账号和非 Codex Mixin 配置。
+`connect codex` 默认保留官方账号功能，`--custom-only` 只接入自定义模型，区别见 [客户端集成](Client-Integrations)。`connect remove` 只撤销 Codex Mixin 做的改动，客户端自己的账号和其他配置不受影响。
 
 ## 状态与诊断
 
@@ -92,7 +92,7 @@ codex-mixin doctor --json
 codex-mixin doctor --fix
 ```
 
-`doctor --quick` 使用缓存检查并跳过 Codex engine probe，适合频繁健康检查。普通 `doctor` 执行实时 Provider 与 Codex 检查。`--fix` 只应用可安全自动化的修复；可能打断会话的 App 重启还需要 `--restart-apps`。
+`doctor --quick` 用缓存的结果检查，并跳过 Codex engine probe，适合经常跑。`doctor` 会实时检查 Provider 和 Codex。`--fix` 只做可以安全自动完成的修复；需要重启 App 的修复会打断会话，要另外加 `--restart-apps`。
 
 ## 配置备份
 
@@ -101,9 +101,9 @@ codex-mixin config export codex-mixin-config.b64
 codex-mixin config import codex-mixin-config.b64
 ```
 
-导入会替换当前配置，不是合并。安全边界、校验规则和迁移步骤见 [配置备份与恢复](Configuration-Backup-and-Restore)。
+导入会整个替换当前配置。检查规则和迁移步骤见 [配置备份与恢复](Configuration-Backup-and-Restore)。
 
-不带 `export` 或 `import` 时，`config` 可检查当前配置；`--scope stored|effective` 选择存储值或运行时有效值，`--json` 输出 JSON。
+只运行 `config` 可以查看当前配置：`--scope stored` 看保存的值，`--scope effective` 看运行时实际生效的值，`--json` 输出 JSON。
 
 ## 更新
 
@@ -111,8 +111,7 @@ codex-mixin config import codex-mixin-config.b64
 codex-mixin update
 ```
 
-该命令从最新 GitHub Release 更新 CLI，并在需要时重启 Gateway。生产环境更新前建议先导出配置备份并阅读 Release Notes。
-
+从最新的 GitHub Release 更新 CLI，必要时重启 Gateway。在重要环境里更新前，先导出一份配置备份，并看一下 Release Notes。
 
 ## 官方模型清单与 ECH
 
@@ -124,6 +123,6 @@ codex-mixin --no-tui ech enable
 codex-mixin --no-tui ech disable
 ```
 
-模型清单来自 [OpenAI 公共仓库](Official-Model-Catalog)，不检测 Codex CLI 版本，也不需要账号凭据下载。
-`ech test` 不改变设置，也不调用付费模型；`enable` 测试后保存设置并重启网关，失败则保存关闭及回退原因。
-`disable` 清除回退原因并恢复原连接设置。详见 [ECH、日志和 TUN](ECH-GPT-Access)。
+官方模型清单从 [OpenAI 公共仓库](Official-Model-Catalog)下载，不依赖 Codex CLI 版本，也不需要账号凭据。
+
+`ech test` 只做检查，不改设置，也不调用付费模型。`ech enable` 先测试，通过后保存设置并重启网关；测试失败则保持关闭，并记下原因。`ech disable` 清除回退原因，恢复原来的连接设置。详见 [ECH、日志与 TUN](ECH-GPT-Access)。
