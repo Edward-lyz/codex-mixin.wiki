@@ -112,3 +112,18 @@ codex-mixin update
 ```
 
 该命令从最新 GitHub Release 更新 CLI，并在需要时重启 Gateway。生产环境更新前建议先导出配置备份并阅读 Release Notes。
+
+
+## 官方模型清单与 ECH
+
+```bash
+codex-mixin --no-tui provider discover official
+codex-mixin --no-tui ech status --json
+codex-mixin --no-tui ech test --json
+codex-mixin --no-tui ech enable
+codex-mixin --no-tui ech disable
+```
+
+模型清单来自 [OpenAI 公共仓库](Official-Model-Catalog)，不检测 Codex CLI 版本，也不需要账号凭据下载。
+`ech test` 不改变设置，也不调用付费模型；`enable` 测试后保存设置并重启网关，失败则保存关闭及回退原因。
+`disable` 清除回退原因并恢复原连接设置。详见 [ECH、日志和 TUN](ECH-GPT-Access)。

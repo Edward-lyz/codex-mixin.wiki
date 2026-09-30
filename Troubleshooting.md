@@ -116,3 +116,14 @@ codex-mixin service start --foreground
 ## 仍未解决
 
 创建 [GitHub Issue](https://github.com/Edward-lyz/codex-mixin/issues) 时附上版本、操作系统、复现命令、脱敏后的错误和相关日志。提交前按 [数据与安全](Data-and-Security) 清除所有凭据和访问密钥。
+
+
+## ECH 开关打开了，如何确认生效
+
+保存的 `enabled=true` 不能单独证明实际业务流量走 ECH。先运行 `ech test --json`，再查看真实请求的 `official_http_response`：需要 `request_kind=gateway`、`transport=ech`、`ech_accepted=true` 和实际 peer IP。
+`ech_tls_accepted` 中的 `connection_kind=preflight` 只是预检查。WebSocket 看 `official_websocket_connected` 的实际 session 状态。
+这些日志需要安装含传输日志的新构建；旧构建只记录失败。筛选命令、字段和 TUN 边界见 [ECH 访问 GPT](ECH-GPT-Access)。
+
+开着 TUN 时 ECH 仍可生效，但路由和出口由 TUN 规则参与决定。ECH 隐藏真实 SNI，应用内 DoH 也可能绕过系统 DNS，因此原有域名分流可能不命中。不要把 `no_proxy` 或「回退直连」理解为绕过 TUN，也不要把 ECH 接受状态当作 Azure 出口证明。
+
+官方模型清单刷新失败时检查 GitHub raw 的可达性。清单不再依赖已安装 Codex CLI；缓存位置与恢复行为见 [官方模型清单](Official-Model-Catalog)。

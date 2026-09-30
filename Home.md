@@ -1,6 +1,6 @@
 # Codex Mixin Wiki
 
-Codex Mixin 是一个 Rust 本地网关、CLI 和原生 macOS 菜单栏 App。它把 OpenRouter、DeepSeek、Baidu OneAPI、AWS Bedrock 及自建 OpenAI / Anthropic 兼容服务接入官方 Codex，同时保留 ChatGPT 登录、官方 GPT 模型和 Codex 原生交互。
+Codex Mixin 是一个跨平台 Rust 本地网关和 CLI，提供 Windows 桌面 App、原生 macOS 菜单栏 App 与全屏 TUI。它把 OpenRouter、DeepSeek、Baidu OneAPI、AWS Bedrock 及自建 OpenAI / Anthropic 兼容服务接入官方 Codex，同时保留 ChatGPT 登录、官方 GPT 模型和 Codex 原生交互。
 
 本 Wiki 面向实际使用和运维。第一次使用建议按下面顺序阅读：
 
@@ -16,6 +16,7 @@ Codex Mixin 是一个 Rust 本地网关、CLI 和原生 macOS 菜单栏 App。�
 | 场景 | 推荐入口 |
 | --- | --- |
 | 本地 macOS | 菜单栏 App |
+| 本地 Windows | 桌面 App 与系统托盘 |
 | Linux 桌面或 SSH | 无参数启动的全屏 TUI |
 | 远端服务器 | TUI，或导入配置备份后使用 CLI |
 | 自动化与 CI | `--no-tui` 和稳定 subcommand |
@@ -30,6 +31,8 @@ Codex Mixin 是一个 Rust 本地网关、CLI 和原生 macOS 菜单栏 App。�
 - [Provider 与模型](Providers-and-Models)：预设、自定义协议、模型发现和能力探测。
 - [客户端集成](Client-Integrations)：Codex、Claude Code、DSH、OpenCode 和 Pi。
 - [Fusion](Fusion)：多模型编排与按时间轮转。
+- [官方模型清单](Official-Model-Catalog)：直接同步 OpenAI Codex 仓库，不依赖 Codex CLI 版本或缓存。
+- [ECH 访问 GPT（实验）](ECH-GPT-Access)：启用、握手与请求证据、自动回退和 TUN 共存。
 - [CLI 参考](CLI-Reference)：脚本和无交互环境使用的命令。
 - [数据与安全](Data-and-Security)：本地文件、密钥、网络边界和恢复点。
 - [排障](Troubleshooting)：诊断顺序、日志和常见错误。

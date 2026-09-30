@@ -8,6 +8,8 @@
 - [Provider 与模型](Providers-and-Models)
 - [客户端集成](Client-Integrations)
 - [Fusion](Fusion)
+- [官方模型清单](Official-Model-Catalog)
+- [ECH、日志与 TUN](ECH-GPT-Access)
 - [CLI 参考](CLI-Reference)
 - [数据与安全](Data-and-Security)
 - [排障](Troubleshooting)

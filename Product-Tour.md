@@ -1,6 +1,6 @@
 # 产品展示 · Product Tour
 
-Codex Mixin 为 macOS 提供原生菜单栏 App，为 Linux、SSH 和远端开发机提供完整的全屏 TUI。两套界面共享同一份配置、Gateway 和 CLI contract。
+Codex Mixin 为 Windows 提供桌面 App，为 macOS 提供原生菜单栏 App，为 Linux、SSH 和远端开发机提供完整的全屏 TUI。各界面共享同一份配置、Gateway 和 CLI contract。
 
 点击任意截图可查看原图。
 
@@ -135,3 +135,11 @@ About 页面展示版本、Build、GitHub 链接和本机生成的 Mixin 卡片�
 </p>
 
 下一步：[安装](Installation) · [快速开始](Quick-Start) · [Provider 与模型](Providers-and-Models)
+
+
+## 高级：官方 GPT ECH 访问（实验）
+
+macOS 和 Windows 的高级菜单提供「启用 ECH 代理访问 GPT」。默认关闭，启用前检查连接；失败自动关闭、回退直连并显示原因。
+成功日志区分预检查和真实 HTTP/WebSocket 请求，可与 TUN 共存，但不保证某个中继出口或地区可用性。操作和验证方法见 [ECH、日志与 TUN](ECH-GPT-Access)。
+
+官方模型选择器的元数据直接同步 [OpenAI Codex 公共仓库](Official-Model-Catalog)，不再依赖 Codex CLI 版本或其模型缓存。
