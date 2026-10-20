@@ -1,4 +1,4 @@
-## Codex Mixin · v0.7.4
+## Codex Mixin
 
 - [首页](Home)
 - [安装](Installation)

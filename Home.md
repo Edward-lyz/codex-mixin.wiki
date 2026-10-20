@@ -1,6 +1,6 @@
 # Codex Mixin Wiki
 
-本 Wiki 按 **v0.7.4** 编写。Codex Mixin 让官方 Codex 和其他 Coding Agent 使用第三方模型，同时保留官方账号、GPT 模型与历史会话。
+本 Wiki 介绍当前使用方式，安装请始终选择最新正式版。Codex Mixin 让官方 Codex 和其他 Coding Agent 使用第三方模型，同时保留官方账号、GPT 模型与历史会话。
 
 第一次使用，按 [安装](Installation) → [快速开始](Quick-Start) 操作即可；想先看界面，打开 [产品展示](Product-Tour)。
 
@@ -13,7 +13,7 @@
 | Linux / 远程开发机 | 下载二进制，运行 `codex-mixin panel`，在浏览器打开终端打印的地址 |
 | 脚本与自动化 | [CLI](CLI-Reference) |
 
-桌面控制台包含模型与服务、Agent 接入和用量明细。菜单栏与托盘用于网关启停和额度速览；Web 面板还提供概览、测速、Fusion 和高级设置。v0.7.4 已用 Web 面板替代 TUI。
+桌面控制台包含模型与服务、Agent 接入和用量明细。菜单栏与托盘用于网关启停和额度速览；Web 面板还提供概览、测速、Fusion 和高级设置。当前使用 Web 面板，替代旧 TUI。
 
 ## 按任务查阅
 

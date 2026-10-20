@@ -28,10 +28,10 @@ Codex 通常选择「官方账号模式」：保留 ChatGPT 登录和官方 GPT�
 - 控制台「用量明细」：每日汇总、逐次回复、缓存和速度。
 - Agent 页面断开接入：恢复该客户端的托管配置。
 
-退出 App 不等于恢复客户端配置；v0.7.4 已移除「退出并恢复原配置」。
+退出 App 不等于恢复客户端配置；已移除「退出并恢复原配置」。
 
 ## 远程机器
 
-在远端打开 Web 面板，操作顺序相同。SSH 隧道方法见 [安装](Installation)。已有配置可先按 [备份与恢复](Configuration-Backup-and-Restore) 导入，再在目标机器的 Agent 页面接入客户端。
+在远端打开 Web 面板，操作顺序相同。远程访问方法见 [安装](Installation)。已有配置可先按 [备份与恢复](Configuration-Backup-and-Restore) 导入，再在目标机器的 Agent 页面接入客户端。
 
 需要自动化时再使用 [CLI 参考](CLI-Reference)，日常配置不必记命令。

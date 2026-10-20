@@ -26,6 +26,6 @@
 
 菜单栏 / 托盘保留网关启停、额度速览与控制台入口，Fusion 和配置备份放在高级菜单。Windows 使用原生 WinUI 3，控制台同样分为模型与服务、Agent 接入和用量明细。
 
-Linux 或远端机器运行 `codex-mixin panel`，在浏览器使用「概览」「模型与服务」「用量」「Agent」「Fusion」等页面。它替代了旧 TUI，安装与隧道方法见 [安装](Installation)。
+Linux 或远端机器运行 `codex-mixin panel`，在浏览器使用「概览」「模型与服务」「用量」「Agent」「Fusion」等页面。它替代了旧 TUI，安装与远程访问方法见 [安装](Installation)。
 
 下一步：[快速开始](Quick-Start) · [供应商与模型](Providers-and-Models) · [Fusion](Fusion)

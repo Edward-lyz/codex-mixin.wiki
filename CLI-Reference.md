@@ -6,10 +6,9 @@
 
 ```bash
 codex-mixin panel
-codex-mixin panel --bind 127.0.0.1:8800
 ```
 
-交互终端中不带参数运行也会打开 Web 面板，v0.7.4 不再提供 TUI。`--no-tui` 保留为关闭交互面板的参数。
+交互终端中不带参数运行也会打开 Web 面板，当前不再提供 TUI。`--no-tui` 保留为关闭交互面板的参数。
 
 ## 供应商与模型
 
@@ -35,13 +34,7 @@ codex-mixin service logs --lines 200
 codex-mixin service logs --follow
 ```
 
-默认在所有网卡的 8000–9000 范围分配端口，并将实际地址同步给托管客户端。只接受本机请求时显式绑定：
-
-```bash
-codex-mixin service restart --bind 127.0.0.1:8801
-```
-
-面板与网关是独立监听器，`panel --bind` 不会改变网关绑定。
+默认在所有网卡的 8000–9000 范围分配端口，并将实际地址同步给托管客户端。直接使用默认启动方式即可，面板与模型网关的监听端口相互独立。
 
 ## Agent
 
