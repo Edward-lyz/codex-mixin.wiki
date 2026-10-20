@@ -21,7 +21,8 @@ Fusion 把几个已配置的模型组合成一个虚拟模型，在 Codex 里像
 ## 在哪里配置
 
 - macOS：菜单栏 → 高级 → Fusion 设置。
-- TUI：Fusion 页面。
+- Windows：托盘 → 高级 → Fusion 设置。
+- Web 面板：Fusion 页面。
 - CLI：适合自动化。复杂配置用界面建和检查更方便。
 
 Fusion 引用的模型要写成当前可用的 `model-provider` slug。引用的 Provider 或模型被删掉后，保存和导入时都会报错。

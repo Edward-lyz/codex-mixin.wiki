@@ -1,92 +1,41 @@
-# 客户端集成
+# Agent 接入
 
-Codex Mixin 可以把模型目录、本地网关地址和独立的客户端密钥写进多种编码工具。安装前会先保存一份可以恢复的状态；卸载时只移除 Codex Mixin 自己写入的部分。
+在控制台或 Web 面板打开 Agent 页面，查看安装状态、版本与接入状态，执行连接、恢复和支持的版本升级操作。
 
-## Codex
+目录收录 **50 款 Agent，默认发布包支持 38 款配置接入与恢复**。接入不等于安装客户端，请先安装对应 Agent；扩展依赖、账号与功能限制仍由客户端决定。
 
-### 官方账号模式
+## Codex：选择接入模式
 
-```bash
-codex-mixin connect codex --codex-oauth-proxy
-```
+| 模式 | 适用场景 |
+| --- | --- |
+| 官方账号模式 | 保留 ChatGPT 登录、官方 GPT 与自定义模型，通常推荐 |
+| 仅自定义模型模式 | 没有官方账号，或只使用第三方模型 |
 
-ChatGPT/Codex 登录、官方 GPT 和官方账号的其他功能都保留。自定义模型挂在 `codex-mixin` provider 下，经本地网关转发。
+v0.7.4 通过独立配置注入接入 Codex，不再要求额外安装官方 CLI，不自动修改历史会话数据库。接入后重启 Codex App，或打开新的 Codex CLI 会话。
 
-### 仅自定义模型模式
+## 其他客户端
 
-```bash
-codex-mixin connect codex --custom-only
-```
+在 Agent 页面选择 Claude Code、Claude Desktop、DSH、OpenCode、Pi 等已安装客户端并接入。Claude Desktop 支持的是 **Code 标签页**，保留 Claude.ai 登录。
 
-适合没有官方账号、或者完全不用官方模型的环境。两种模式对登录文件和恢复点的处理不同，切换前请先了解清楚。
+v0.7.4 新增 Cline CLI/SDK、VSCodium、Reasonix、MiniMax Code、Command Code、FX、Empryo 和 Ante。Cline 适配针对 CLI/SDK，VSCodium 需要兼容的已安装 Copilot Chat 扩展；不能由配置适配推断所有发行方式都可用。
 
-### 恢复
+Gemini 协议与 Antigravity 供应商已支持，但这不等于 Gemini CLI、Antigravity 客户端已支持网关接入。完整支持范围和限制见 [接入契约](https://github.com/Edward-lyz/codex-mixin/blob/main/docs/agent-integration-contracts.md)。
 
-```bash
-codex-mixin connect remove codex
-```
+## 恢复配置
 
-恢复后重启 Codex App；Codex CLI 需要开新会话。Codex 只在启动时读取配置和模型目录，已经在运行的进程不会完整重新加载。
+在 Agent 页面断开对应客户端。Mixin 只撤销托管改动，保留无关设置；检测到托管字段被外部修改时会报告冲突，不强行覆盖。恢复后重启客户端。
 
-## Claude Code
+退出 App、关闭控制台和停止网关都不代替断开接入。
 
-```bash
-codex-mixin connect claude
-codex-mixin connect remove claude
-```
-
-Codex Mixin 会写入它管理的模型、base URL 和单独的认证密钥，其他设置保持原样。模型变了之后，已安装的 Claude Code 配置会重新生成。
-
-## DSH
+## CLI 对照
 
 ```bash
-codex-mixin connect dsh
-codex-mixin connect remove dsh
+codex-mixin agent list
+codex-mixin agent connect codex --mode official-account
+codex-mixin agent connect codex --mode custom-only
+codex-mixin agent connect claude-desktop
+codex-mixin agent disconnect codex
+codex-mixin agent versions --refresh
 ```
 
-配置写在 `settings.yaml` 的 `llm-pi-ai.providers.codex-mixin` 下，凭据写在 `.credentials.yaml` 里一个受管的 ref 中。卸载时只删这个 provider 和对应的凭据引用。
-
-## OpenCode
-
-```bash
-codex-mixin connect opencode
-codex-mixin connect remove opencode
-```
-
-OpenCode 会得到一个受管的 provider、模型列表、当前网关地址和单独存放的网关密钥。配置文件位置按 `$OPENCODE_CONFIG`、XDG、`~/.config/opencode` 的顺序查找。
-
-## Pi
-
-```bash
-codex-mixin connect pi
-codex-mixin connect remove pi
-```
-
-模型配置写在 `$PI_CODING_AGENT_DIR/models.json`，没有设置这个变量时写在 `~/.pi/agent/models.json`。网关凭据保存在 `~/.codex-mixin/pi-api-key`。
-
-## 查看集成状态
-
-```bash
-codex-mixin connect status
-codex-mixin doctor --quick
-```
-
-## 端口变化时的同步
-
-网关第一次启动时绑定 `127.0.0.1:0`，让系统分配一个端口，之后把实际端口记下来。每次启动和同步模型时，已安装客户端里的 base URL 和模型列表都会跟着更新。
-
-也可以指定端口：
-
-```bash
-codex-mixin service start --bind 127.0.0.1:19090
-```
-
-指定的端口被占用时会直接报错；自动分配的端口冲突时会换一个空闲端口。
-
-## 什么时候要重启客户端
-
-- Codex App：安装、恢复，或者模型目录结构变化后重启。
-- Codex CLI：开新会话。
-- Claude Code、DSH、OpenCode、Pi：配置或模型更新后，按各自的方式重启或开新会话。
-
-带 Codex Mixin 标记的受管区块请不要手动修改。需要改路径时，用对应命令的路径参数；想完全自己管理，就先卸载集成。
+其他客户端使用 `agent connect <id>` / `agent disconnect <id>`，ID 从 `agent list` 获取。启用 `client-auth` 的构建支持 34 款，Command Code、FX、Empryo、Ante 的无鉴权配置适配不可用。

@@ -1,86 +1,48 @@
-# Provider 与模型
+# 供应商与模型
 
-## 内置预设
+桌面控制台在「模型与服务」中配置；Web 面板同样使用「模型与服务」页面。通常只需添加供应商、填凭据、刷新模型、选择并保存。
 
-| 预设 | 上游 | 对话协议 | 模型列表来源 |
-| --- | --- | --- | --- |
-| `baidu-oneapi` | Baidu OneAPI | Anthropic Messages / OpenAI Responses | OneAPI 可用模型接口 |
-| `openrouter` | OpenRouter | OpenAI Chat Completions | `/v1/models` |
-| `deepseek` | DeepSeek | OpenAI Chat Completions | `/v1/models` |
-| `opencode-go` | OpenCode Go | OpenAI Responses | 服务目录 |
-| `aws-bedrock` | AWS Bedrock | Anthropic Messages | 配置和发现 |
-| `custom` | 自己填 | Responses、Chat Completions 或 Messages | `/v1/models` 或手动添加 |
+## 选择预设
 
-## 添加 Provider
+| 供应商 | 凭据与协议 |
+| --- | --- |
+| 官方 OpenAI | ChatGPT OAuth，OpenAI Responses |
+| Baidu OneAPI | API Key，Anthropic Messages；GPT 系列走 Responses |
+| OpenRouter | API Key，Chat Completions |
+| DeepSeek | API Key，Responses |
+| Antigravity | Google OAuth，Gemini |
+| OpenCode Go | API Key，Responses |
+| AWS Bedrock (Mantle) | Bedrock API Key 或 AWS 访问密钥，Messages |
+| 自定义 | 按上游要求选择 Responses、Chat Completions、Messages 或 Gemini |
 
-平时在 macOS 的“模型与服务”窗口或 TUI 的 Providers 页面添加就行。写脚本时可以用：
+以当前界面提供的字段为准。OneAPI 额度查询可能另需额度用户名，AWS 凭据按所选认证方式填写。
+
+## OAuth
+
+添加官方 OpenAI 或 Antigravity 时按浏览器引导登录；Antigravity 由 Mixin 原生处理 Token 续期、项目发现、模型与额度查询，不依赖本机安装其 CLI。登录等待可以取消，超时后重新发起。
+
+Antigravity 的模型列表取决于账号实际权限，不使用固定种子列表；后台会定期刷新，失败时保留上次成功目录并显示错误。新发现的模型需手动选择。Google Search 适配针对 Gemini 模型，不能推断该供应商下的 Claude / GPT 也支持 Google Search。
+
+## 自定义端点
+
+填写唯一 ID、显示名称、API 根地址、协议和凭据。根地址例如 `https://example.com/v1`，不要填模型列表接口或重复拼接 `/v1`。先测试连接，再刷新并选择模型。
+
+模型列表与能力来自上游声明、模型元数据和真实探测；未知值保持未知。需要手动模型 ID 或 context window 覆盖时，按上游真实限制填写，不要为了避免压缩而盲目调大。
+
+## 能力探测与测速
+
+模型操作菜单可手动探测能力，更新 Reasoning、Function Calling、Tool Search 和 Web Search 等结果。探测与测速都会发真实请求，可能产生费用和限流；连接成功不等于所有能力都可用。
+
+保存模型选择后，Mixin 会同步托管目录与已接入客户端。客户端仍显示旧模型时，重启客户端或打开新会话。
+
+## CLI 对照
 
 ```bash
-codex-mixin provider add --preset openrouter --key "$OPENROUTER_API_KEY"
-codex-mixin provider add --preset deepseek --key "$DEEPSEEK_API_KEY"
-```
-
-查看已添加的 Provider：
-
-```bash
-codex-mixin provider list
 codex-mixin provider list --json
+codex-mixin provider discover <id>
+codex-mixin provider select <id> --model <model-id>
+codex-mixin provider test <id>
+codex-mixin provider probe <id>
 ```
 
-## 自定义 Provider
-
-至少要填这几项：唯一的 Provider ID、显示名称、上游根地址、协议类型，以及 API Key 或上游要求的其他认证字段。
-
-根地址可以写 `https://example.com`、`https://example.com/v1`，或者服务实际使用的其他前缀。`/v1/models` 是模型列表接口，不能当根地址用。如果填的是完整的推理 URL，确认拼出来的地址里没有重复的 `/v1`。
-
-支持三种协议：OpenAI Responses、OpenAI Chat Completions 和 Anthropic Messages。
-
-保存前可以在界面里点连接测试，或者运行：
-
-```bash
-codex-mixin provider test <provider-id>
-```
-
-## 发现和选择模型
-
-```bash
-codex-mixin provider discover <provider-id>
-codex-mixin provider select <provider-id> --model <model-id>
-codex-mixin provider probe <provider-id>
-```
-
-`discover` 重新拉取上游的模型列表。`select` 设置要用的完整模型列表，多个模型就重复写 `--model`。`probe` 只探测已经选进 Codex 的模型，免得对整个大目录发请求，产生费用或触发限流。
-
-选中的模型变了之后，网关会更新托管的 Codex 模型目录，并同步到已安装的 Claude Code、DSH、OpenCode 和 Pi。
-
-## 模型元数据
-
-很多 `/models` 接口只返回模型 ID。context window、是否支持图片输入、是否支持 thinking 这些信息，Codex Mixin 按下面的顺序补齐：
-
-1. Provider 自己返回的字段。
-2. 本地或远端的 models.dev 元数据。
-3. 内置的模型系列规则。
-4. 仍然不知道的能力，发一个最小请求探测，结果长期缓存。
-
-Provider 自己给出的字段优先，不会被模糊匹配的结果覆盖。只有元数据里写明支持图片输入，才会开启图片能力。
-
-## 自动增删模型
-
-网关会定期刷新动态 Provider 的模型列表：
-
-- 一次只新增几个模型时，可以自动选上，并且只探测新增的这几个。
-- 一次新增很多时，要等你手动确认，以免上游接口出错把列表搞乱。
-- 上游删掉的模型，会从缓存和已选列表里移除。
-- macOS 上，自动新增和下线都会发系统通知。
-
-## 辅助模型和 Auto Review
-
-可以指定一个 Provider 作为辅助模型的上游。不指定时，Codex Auto Review 照常用官方模型；指定后，可以映射到这个 Provider 自带的 `codex-auto-review`，也可以选一个已加入的模型。
-
-如果辅助模型被上游下线，这个设置会被清空，改回官方模型，不会转到别的模型上。
-
-## 图片生成
-
-Provider 可以配置一个 OpenAI 兼容的图片生成路径，例如 `/v1/images/generations`。不配置时，Codex 继续用官方的 imagegen。
-
-自定义图片上游目前只支持纯文本生图。带参考图的编辑请求会直接报错，不会转交给别的后端。
+`select` 设置完整的已选列表，多个模型重复传 `--model`。更多参数见 [CLI 参考](CLI-Reference)。
